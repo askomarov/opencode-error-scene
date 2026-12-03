@@ -1,0 +1,167 @@
+import { ICONS } from './icons'
+
+export type CardVariant = 'light' | 'danger' | 'warn' | 'dark' | 'toast'
+
+export interface CardSpec {
+  variant: CardVariant
+  icon: keyof typeof ICONS
+  title: string
+  body: string
+  x: number
+  y: number
+  rot: number
+  width: number
+}
+
+export const CARDS: CardSpec[] = [
+  {
+    variant: 'light',
+    icon: 'file',
+    title: '404 Not Found',
+    body: `<div class="split"><span class="split__num">404</span><div class="split__text"><p>The page you are looking for doesn&rsquo;t exist. It never did.</p><button class="card__link" type="button">Go to Homepage</button></div></div>`,
+    x: 25,
+    y: 24,
+    rot: -6,
+    width: 420,
+  },
+  {
+    variant: 'light',
+    icon: 'x',
+    title: 'Failed to load data',
+    body: `<p>Please check your connection and try again. Something is preventing the data from arriving.</p>`,
+    x: 74,
+    y: 20,
+    rot: 2.5,
+    width: 400,
+  },
+  {
+    variant: 'warn',
+    icon: 'alert',
+    title: 'Warning',
+    body: `<p>Something isn&rsquo;t quite right. Please proceed with caution.</p><p class="card__meta">17 WARNINGS IGNORED</p>`,
+    x: 80,
+    y: 46,
+    rot: -2.5,
+    width: 380,
+  },
+  {
+    variant: 'light',
+    icon: 'wifi',
+    title: 'Network Error',
+    body: `<div class="card__art" aria-hidden="true">${ICONS.globe}</div><p>Please check your internet connection and try again. We can no longer reach the outside.</p><button class="card__btn card__btn--primary" type="button">Retry</button>`,
+    x: 84,
+    y: 78,
+    rot: 4,
+    width: 360,
+  },
+  {
+    variant: 'danger',
+    icon: 'x',
+    title: 'Fatal Error',
+    body: `<div class="danger__glyph" aria-hidden="true">${ICONS.alert}</div><h2>Something went wrong.</h2><p>Please try again later or contact support if the problem persists. Support has stopped responding.</p><button class="card__btn card__btn--light" type="button">Try Again</button>`,
+    x: 32,
+    y: 58,
+    rot: -5,
+    width: 470,
+  },
+  {
+    variant: 'dark',
+    icon: 'lock',
+    title: 'Access Denied',
+    body: `<p>You do not have permission to leave.</p><p class="card__code">ERR_ACCESS_0x7F &middot; UID 0</p>`,
+    x: 51,
+    y: 11,
+    rot: 1.5,
+    width: 320,
+  },
+  {
+    variant: 'light',
+    icon: 'clock',
+    title: 'Session Expired',
+    body: `<p>Your session has expired. Your presence has been recorded.</p><button class="card__link" type="button">Re-authenticate</button>`,
+    x: 9,
+    y: 55,
+    rot: -8,
+    width: 300,
+  },
+  {
+    variant: 'dark',
+    icon: 'chip',
+    title: 'Memory Overflow',
+    body: `<p>Heap corrupted at <span class="accent">0xDEADBEEF</span>. 4,096 thoughts lost.</p><p class="card__code">0x00000000 &nbsp; 0xFFFFFFFF</p>`,
+    x: 14,
+    y: 80,
+    rot: 6,
+    width: 320,
+  },
+  {
+    variant: 'light',
+    icon: 'file',
+    title: 'Corrupted File',
+    body: `<p><b>system.dll</b> is damaged and cannot be recovered. Automatic repair started 17 hours ago.</p><p class="card__meta">RECOVERY 0%</p>`,
+    x: 88,
+    y: 27,
+    rot: 7,
+    width: 300,
+  },
+  {
+    variant: 'light',
+    icon: 'lock',
+    title: 'Permission Denied',
+    body: `<p>The administrator denied your request. The administrator is no longer here.</p>`,
+    x: 9,
+    y: 36,
+    rot: -9,
+    width: 280,
+  },
+  {
+    variant: 'dark',
+    icon: 'chip',
+    title: 'Kernel Panic',
+    body: `<p>Unable to mount <span class="accent">/home</span>. Rebooting in 5&hellip; 4&hellip; 3&hellip;</p><p class="card__code">panic(cpu 3): 0xffffff8000</p>`,
+    x: 62,
+    y: 59,
+    rot: 5,
+    width: 340,
+  },
+  {
+    variant: 'dark',
+    icon: 'x',
+    title: 'Unhandled Exception',
+    body: `<p class="card__mono">Uncaught (in promise) Reality: Cannot read properties of undefined (reading &lsquo;escape&rsquo;)</p>`,
+    x: 56,
+    y: 87,
+    rot: -2,
+    width: 420,
+  },
+  {
+    variant: 'light',
+    icon: 'eye',
+    title: 'Data Leak Detected',
+    body: `<p>Your data was shared with 3 unknown devices. Last sync: <b>just now</b>.</p>`,
+    x: 90.5,
+    y: 64,
+    rot: -6,
+    width: 300,
+  },
+  {
+    variant: 'toast',
+    icon: 'wifi',
+    title: 'Connection Lost',
+    body: `<p>Retrying in 3&hellip; 2&hellip; 1&hellip;</p>`,
+    x: 45,
+    y: 29,
+    rot: -1,
+    width: 330,
+  },
+  {
+    variant: 'toast',
+    icon: 'x',
+    title: 'Error',
+    body: '',
+    x: 30,
+    y: 89,
+    rot: 2,
+    width: 220,
+  },
+]
