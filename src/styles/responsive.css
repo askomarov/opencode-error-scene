@@ -1,0 +1,150 @@
+@media (max-width: 760px) {
+  .boot {
+    padding: 16px 18px;
+  }
+
+  .boot__meta,
+  .boot__foot {
+    font-size: 8px;
+    letter-spacing: 0.13em;
+  }
+
+  .boot__eyebrow {
+    font-size: 8.5px;
+    letter-spacing: 0.22em;
+  }
+
+  .boot__sub {
+    font-size: 8.5px;
+    letter-spacing: 0.18em;
+  }
+
+  .boot__title {
+    font-size: clamp(48px, 15vw, 76px);
+  }
+
+  .meter {
+    margin-top: 26px;
+  }
+
+  .boot__log {
+    height: 70px;
+    font-size: 9px;
+  }
+
+  .start-btn {
+    padding: 15px 38px 15px 42px;
+    font-size: 11px;
+  }
+
+  .start-note {
+    font-size: 7.5px;
+    letter-spacing: 0.15em;
+  }
+
+  .card {
+    padding: 15px 16px;
+    border-radius: 13px;
+  }
+
+  .card__title {
+    font-size: 14.5px;
+  }
+
+  .card p {
+    font-size: 12px;
+  }
+
+  .card__icon {
+    width: 30px;
+    height: 30px;
+  }
+
+  .card__icon svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .split__num {
+    font-size: 42px;
+  }
+
+  .card--danger {
+    padding: 18px 18px 20px;
+  }
+
+  .card--danger h2 {
+    font-size: 22px;
+  }
+
+  .card--danger p {
+    font-size: 12px;
+  }
+
+  .danger__glyph {
+    width: 60px;
+    height: 60px;
+  }
+
+  .hud {
+    padding: 10px 12px;
+    font-size: 8px;
+    letter-spacing: 0.1em;
+  }
+
+  .hud__status,
+  .hud__btn {
+    padding: 7px 10px;
+  }
+
+  .ending {
+    flex-direction: column;
+    gap: 3px;
+    width: min(92vw, 420px);
+    padding: 9px 14px;
+  }
+
+  .ending__dot {
+    display: none;
+  }
+
+  .ending__main {
+    font-size: 9px;
+    letter-spacing: 0.18em;
+    white-space: nowrap;
+  }
+
+  .ending__sub {
+    font-size: 7px;
+    letter-spacing: 0.12em;
+    white-space: nowrap;
+  }
+
+  .gun {
+    right: -42px;
+    bottom: -26px;
+    width: min(88vw, 480px);
+  }
+
+  .gun-hint {
+    right: 16px;
+    bottom: 56px;
+    font-size: 7.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bg__grain,
+  .bg__scanlines::after,
+  .bg__glow,
+  .glitch::before,
+  .glitch::after,
+  .boot__rec i,
+  .boot__warn i,
+  .rec-dot,
+  .ending__dot,
+  .start-btn,
+  .meter__fill.is-danger {
+    animation: none !important;
+  }
+}

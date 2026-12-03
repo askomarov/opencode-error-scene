@@ -3,6 +3,26 @@ import type { SoundEngine } from './audio'
 import type { Effects } from './effects'
 import type { StageEls } from './stage'
 
+const SKIP_BOOT_KEY = 'opencode-skip-boot'
+
+export function markSkipBoot() {
+  try {
+    sessionStorage.setItem(SKIP_BOOT_KEY, '1')
+  } catch {
+    /* private mode / blocked storage — full boot is fine */
+  }
+}
+
+function consumeSkipBoot() {
+  try {
+    if (sessionStorage.getItem(SKIP_BOOT_KEY) !== '1') return false
+    sessionStorage.removeItem(SKIP_BOOT_KEY)
+    return true
+  } catch {
+    return false
+  }
+}
+
 export function startBoot(
   els: Pick<
     StageEls,
@@ -36,22 +56,23 @@ export function startBoot(
     bootClock,
   } = els
   const { reducedMotion, flash, shake } = effects
+  const skipProgress = consumeSkipBoot()
 
   gsap.from('.boot__main', {
     opacity: 0,
     y: 26,
-    duration: 1.1,
-    delay: 0.15,
+    duration: skipProgress ? 0.45 : 1.1,
+    delay: skipProgress ? 0 : 0.15,
     ease: 'power3.out',
   })
   gsap.from(['.boot__meta', '.boot__foot'], {
     opacity: 0,
-    duration: 0.9,
-    delay: 0.4,
+    duration: skipProgress ? 0.4 : 0.9,
+    delay: skipProgress ? 0.05 : 0.4,
     ease: 'power2.out',
   })
 
-  const progress = { value: 0 }
+  const progress = { value: skipProgress ? 100 : 0 }
 
   function paintProgress() {
     const value = Math.max(0, Math.min(100, progress.value))
@@ -115,42 +136,50 @@ export function startBoot(
     )
   }
 
-  const progressTl = gsap.timeline({
-    delay: 0.9,
-    defaults: { ease: 'power2.inOut' },
-    onUpdate: paintProgress,
-  })
+  if (skipProgress) {
+    addLog('cold boot: node 07 online')
+    addLog('verify /system/integrity ... FAILED', true)
+    addLog('recover user profile ... 0 found', true)
+    addLog('open listening socket ... :666', true)
+    window.setTimeout(bootFailed, 180)
+  } else {
+    const progressTl = gsap.timeline({
+      delay: 0.9,
+      defaults: { ease: 'power2.inOut' },
+      onUpdate: paintProgress,
+    })
 
-  progressTl
-    .call(() => {
-      setStatus('MOUNTING /DEV/VOID')
-      addLog('cold boot: node 07 online')
-    })
-    .to(progress, { value: 19, duration: 1.15, ease: 'sine.inOut' })
-    .call(() => addLog('mount /dev/void ... ok'))
-    .to(progress, { value: 43, duration: 1.05, ease: 'power1.inOut' })
-    .call(() => {
-      setStatus('VERIFYING INTEGRITY')
-      addLog('verify /system/integrity ... FAILED', true)
-      bootGlitch(0.55)
-    })
-    .to(progress, { value: 40, duration: 0.16, ease: 'none' })
-    .to(progress, { value: 64, duration: 0.95 })
-    .call(() => {
-      setStatus('SCANNING MEMORY')
-      addLog('recover user profile ... 0 found', true)
-    })
-    .to(progress, { value: 61, duration: 0.22, ease: 'none' })
-    .to(progress, { value: 87, duration: 1.05, ease: 'power2.in' })
-    .call(() => {
-      setStatus('APPLYING OVERRIDE')
-      addLog('open listening socket ... :666', true)
-      bootGlitch(0.8)
-    })
-    .to(progress, { value: 100, duration: 1.35, ease: 'power2.out' })
-    .call(bootFailed)
+    progressTl
+      .call(() => {
+        setStatus('MOUNTING /DEV/VOID')
+        addLog('cold boot: node 07 online')
+      })
+      .to(progress, { value: 19, duration: 1.15, ease: 'sine.inOut' })
+      .call(() => addLog('mount /dev/void ... ok'))
+      .to(progress, { value: 43, duration: 1.05, ease: 'power1.inOut' })
+      .call(() => {
+        setStatus('VERIFYING INTEGRITY')
+        addLog('verify /system/integrity ... FAILED', true)
+        bootGlitch(0.55)
+      })
+      .to(progress, { value: 40, duration: 0.16, ease: 'none' })
+      .to(progress, { value: 64, duration: 0.95 })
+      .call(() => {
+        setStatus('SCANNING MEMORY')
+        addLog('recover user profile ... 0 found', true)
+      })
+      .to(progress, { value: 61, duration: 0.22, ease: 'none' })
+      .to(progress, { value: 87, duration: 1.05, ease: 'power2.in' })
+      .call(() => {
+        setStatus('APPLYING OVERRIDE')
+        addLog('open listening socket ... :666', true)
+        bootGlitch(0.8)
+      })
+      .to(progress, { value: 100, duration: 1.35, ease: 'power2.out' })
+      .call(bootFailed)
 
-  progressTl.timeScale(1.12)
+    progressTl.timeScale(1.12)
+  }
 
   /* Frozen-feeling clock. It does not quite tick like a real one. */
   let clockSeconds = 12

@@ -1,0 +1,81 @@
+/* ------------------------------------------------------------------ */
+/* atmosphere                                                          */
+/* ------------------------------------------------------------------ */
+
+.bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.bg__glow {
+  position: absolute;
+  inset: -25%;
+  background:
+    radial-gradient(38% 34% at 50% 47%, rgba(196, 16, 30, 0.17), transparent 70%),
+    radial-gradient(28% 26% at 79% 78%, rgba(110, 6, 16, 0.12), transparent 70%),
+    radial-gradient(30% 28% at 18% 22%, rgba(90, 5, 14, 0.1), transparent 70%);
+  filter: blur(24px);
+  animation: breathe 9s ease-in-out infinite alternate;
+}
+
+.bg__grain {
+  position: absolute;
+  inset: -40%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
+  opacity: 0.14;
+  mix-blend-mode: overlay;
+  animation: grain 0.32s steps(2) infinite;
+}
+
+.bg__scanlines {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.033) 0 1px,
+    transparent 1px 3px
+  );
+  opacity: 0.4;
+  mix-blend-mode: overlay;
+  overflow: hidden;
+}
+
+.bg__scanlines::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -25%;
+  height: 22%;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    rgba(255, 30, 45, 0.055),
+    transparent
+  );
+  animation: sweep 7s linear infinite;
+}
+
+.bg__vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(72% 62% at 50% 48%, transparent 38%, rgba(0, 0, 0, 0.68) 100%),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.5), transparent 18%, transparent 82%, rgba(0, 0, 0, 0.6));
+}
+
+.flash {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    62% 62% at 50% 50%,
+    rgba(255, 58, 68, 0.9),
+    rgba(120, 0, 8, 0.55) 70%,
+    rgba(60, 0, 4, 0.3)
+  );
+  mix-blend-mode: screen;
+}

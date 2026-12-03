@@ -1,0 +1,321 @@
+/* ------------------------------------------------------------------ */
+/* boot screen                                                         */
+/* ------------------------------------------------------------------ */
+
+.boot {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: clamp(18px, 3vw, 38px) clamp(20px, 4.5vw, 60px);
+}
+
+.boot__meta,
+.boot__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.2em;
+  line-height: 1.6;
+  color: rgba(235, 228, 222, 0.34);
+  text-transform: uppercase;
+}
+
+.boot__meta span,
+.boot__foot span {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.boot__rec i,
+.boot__warn i {
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #e01f2b;
+  box-shadow: 0 0 12px rgba(255, 40, 50, 0.85);
+  animation: blink 1.7s steps(2) infinite;
+}
+
+.boot__main {
+  align-self: center;
+  justify-self: center;
+  width: min(660px, 100%);
+  padding: 4vh 0;
+}
+
+.boot__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: #ff4650;
+}
+
+.boot__eyebrow::before {
+  content: "";
+  width: 28px;
+  height: 1px;
+  flex: 0 0 auto;
+  background: currentColor;
+  opacity: 0.65;
+}
+
+.boot__title {
+  margin: 16px 0 2px;
+  font-size: clamp(56px, 9.4vw, 108px);
+  font-weight: 700;
+  line-height: 0.92;
+  letter-spacing: -0.06em;
+  color: #f4efe7;
+  text-shadow: 0 0 90px rgba(255, 30, 45, 0.15);
+  transition: color 0.4s ease, text-shadow 0.4s ease;
+}
+
+.boot__title.is-corrupted {
+  color: #ff3a45;
+  text-shadow: 0 0 90px rgba(255, 30, 45, 0.45);
+}
+
+.boot__sub {
+  margin: 12px 0 0;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.27em;
+  text-transform: uppercase;
+  color: rgba(240, 233, 226, 0.38);
+}
+
+.glitch {
+  position: relative;
+  display: inline-block;
+}
+
+.glitch::before,
+.glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.glitch::before {
+  color: #ff2b39;
+  transform: translate(3px, -2px);
+  clip-path: inset(0 0 58% 0);
+  animation: glitch-top 7.5s steps(1, end) infinite;
+}
+
+.glitch::after {
+  color: #3fe6ff;
+  transform: translate(-3px, 2px);
+  clip-path: inset(54% 0 0 0);
+  animation: glitch-bottom 8.6s steps(1, end) infinite;
+}
+
+.glitch.is-corrupted::before {
+  animation-duration: 1.5s;
+  opacity: 0.9;
+}
+
+.glitch.is-corrupted::after {
+  animation-duration: 1.9s;
+  opacity: 0.8;
+}
+
+.meter {
+  margin-top: clamp(28px, 4vh, 42px);
+}
+
+.meter__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 11px;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.19em;
+  color: rgba(255, 255, 255, 0.52);
+  text-transform: uppercase;
+}
+
+.meter__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.meter__status::after {
+  content: "_";
+  animation: blink 1s steps(2) infinite;
+}
+
+.meter__status.is-danger {
+  color: #ff4a55;
+}
+
+.meter__pct {
+  color: #ff4a55;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+}
+
+.meter__track {
+  position: relative;
+  height: 11px;
+  padding: 2px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.025);
+  overflow: hidden;
+}
+
+.meter__fill {
+  position: relative;
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, #5f070d, #e11d2a);
+  box-shadow: 0 0 22px rgba(255, 20, 40, 0.45);
+}
+
+.meter__fill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0 6px,
+    rgba(0, 0, 0, 0.34) 6px 8px
+  );
+}
+
+.meter__fill.is-danger {
+  background: linear-gradient(90deg, #8f0710, #ff2b39);
+  box-shadow: 0 0 30px rgba(255, 30, 45, 0.75);
+  animation: meter-pulse 0.9s ease-in-out infinite alternate;
+}
+
+.meter__ticks {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0 calc(10% - 1px),
+    rgba(255, 255, 255, 0.07) calc(10% - 1px) 10%
+  );
+  pointer-events: none;
+}
+
+.boot__log {
+  height: 82px;
+  margin-top: 17px;
+  overflow: hidden;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  line-height: 1.7;
+  letter-spacing: 0.03em;
+  color: rgba(255, 255, 255, 0.32);
+  mask-image: linear-gradient(to bottom, black 62%, transparent 100%);
+}
+
+.log-line::before {
+  content: "> ";
+  color: #ff3b47;
+}
+
+.log-line.is-bad {
+  color: #ff6b74;
+}
+
+.boot__start {
+  margin-top: 26px;
+  visibility: hidden;
+  opacity: 0;
+}
+
+.start-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 17px 52px 17px 56px;
+  border: 1px solid rgba(255, 60, 72, 0.6);
+  background: rgba(120, 8, 16, 0.06);
+  color: #fff;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  overflow: hidden;
+  transition: box-shadow 0.35s ease, border-color 0.35s ease;
+  animation: start-pulse 2.6s ease-in-out infinite;
+}
+
+.start-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #9b0b15, #e21d2b);
+  transform: translateX(-101%);
+  transition: transform 0.4s cubic-bezier(0.7, 0, 0.2, 1);
+}
+
+.start-btn__label {
+  position: relative;
+  z-index: 1;
+  padding-left: 0.34em;
+}
+
+.start-btn:hover::before {
+  transform: translateX(0);
+}
+
+.start-btn:hover {
+  border-color: rgba(255, 80, 90, 0.9);
+  box-shadow: 0 0 46px rgba(255, 30, 45, 0.45);
+}
+
+.start-btn:disabled {
+  cursor: wait;
+  animation: none;
+}
+
+.start-note {
+  margin: 13px 0 0;
+  font-family: var(--mono);
+  font-size: 8.5px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.3);
+}
+
+.boot.is-failed .boot__eyebrow {
+  color: #ff3a45;
+  animation: blink 2.2s steps(2) infinite;
+}
+
+.boot.is-failed .boot__sub {
+  color: rgba(255, 90, 100, 0.6);
+}
+
+.boot.is-failed .meter__track {
+  border-color: rgba(255, 60, 72, 0.4);
+}
+
+.boot.is-failed .boot__foot {
+  color: rgba(255, 90, 100, 0.55);
+}

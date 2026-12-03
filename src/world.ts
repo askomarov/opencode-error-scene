@@ -1,5 +1,6 @@
 import gsap from 'gsap'
 import type { SoundEngine } from './audio'
+import { markSkipBoot } from './boot'
 import { CARDS, type CardSpec } from './cards'
 import type { Effects } from './effects'
 import { ICONS } from './icons'
@@ -256,6 +257,7 @@ export function createWorld(options: {
   }
 
   victoryBtn.addEventListener('click', () => {
+    markSkipBoot()
     window.location.reload()
   })
 

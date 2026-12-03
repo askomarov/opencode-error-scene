@@ -1,0 +1,215 @@
+/* ------------------------------------------------------------------ */
+/* viewmodel, crosshair, effects                                       */
+/* ------------------------------------------------------------------ */
+
+.fx {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Broken cards fall above the windows and behind the pistol. */
+.shatter {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Explosions sit above the error cards but behind the pistol (z 78). */
+.blast-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 77;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* The muzzle flash reads better over the gun. */
+.blast-layer--flash {
+  z-index: 79;
+  overflow: visible;
+}
+
+.gun {
+  position: fixed;
+  left: -20px;
+  bottom: -44px;
+  z-index: 78;
+  width: min(720px, 52vw);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  user-select: none;
+  will-change: transform;
+}
+
+.gun__recoil {
+  width: 100%;
+  will-change: transform;
+}
+
+.gun__arm {
+  position: relative;
+  width: 100%;
+  transform-origin: 60% 78%;
+  will-change: transform;
+}
+
+.gun__img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter:
+    drop-shadow(0 26px 38px rgba(0, 0, 0, 0.8))
+    drop-shadow(0 0 34px rgba(255, 40, 55, 0.08));
+}
+
+.gun__muzzle {
+  position: absolute;
+  left: 63%;
+  top: 23%;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    #fff6c9 0%,
+    #ffb03a 34%,
+    rgba(255, 90, 10, 0.5) 60%,
+    transparent 76%
+  );
+  box-shadow: 0 0 18px rgba(255, 150, 40, 0.45);
+  opacity: 0.55;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  opacity: 0;
+}
+
+body.gun-mode,
+body.gun-mode * {
+  cursor: none !important;
+}
+
+.crosshair {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 200;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.crosshair__inner {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.crosshair__line {
+  position: absolute;
+  display: block;
+  background: #4dff7c;
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.72),
+    0 0 7px rgba(77, 255, 124, 0.4);
+}
+
+.crosshair__line--t {
+  width: 2px;
+  height: 8px;
+  left: -1px;
+  top: -14px;
+}
+
+.crosshair__line--b {
+  width: 2px;
+  height: 8px;
+  left: -1px;
+  top: 6px;
+}
+
+.crosshair__line--l {
+  width: 8px;
+  height: 2px;
+  left: -14px;
+  top: -1px;
+}
+
+.crosshair__line--r {
+  width: 8px;
+  height: 2px;
+  left: 6px;
+  top: -1px;
+}
+
+.crosshair__dot {
+  position: absolute;
+  left: -1px;
+  top: -1px;
+  width: 2px;
+  height: 2px;
+  background: #4dff7c;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.72);
+}
+
+.muzzle-flash {
+  position: fixed;
+  z-index: 72;
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    #ffffff 0%,
+    rgba(255, 238, 160, 0.95) 17%,
+    rgba(255, 152, 32, 0.55) 40%,
+    transparent 70%
+  );
+  mix-blend-mode: screen;
+  filter: blur(1.5px);
+}
+
+.explosion {
+  position: fixed;
+  z-index: 72;
+  pointer-events: none;
+  will-change: transform, opacity;
+  filter: drop-shadow(0 0 26px rgba(255, 110, 20, 0.4));
+}
+
+.explosion img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  user-select: none;
+}
+
+.gun-hint {
+  position: fixed;
+  right: 30px;
+  bottom: 68px;
+  z-index: 81;
+  padding: 7px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 999px;
+  background: rgba(8, 6, 7, 0.6);
+  backdrop-filter: blur(6px);
+  color: rgba(255, 255, 255, 0.45);
+  font-family: var(--mono);
+  font-size: 8.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
