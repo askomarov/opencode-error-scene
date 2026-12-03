@@ -1,6 +1,6 @@
 # OPENCODE // Recovery Console
 
-Live: https://askomarov.github.io/opencode-error-screne/
+Live: https://askomarov.github.io/opencode-error-scene/
 
 A horror-flavoured error page: a fake recovery loader, a corrupted **START** button, 15 error windows that pile up across the screen, and — once they are all out — a toy-pistol viewmodel with a Counter-Strike-style crosshair, muzzle blasts and synthesized sound. Shoot the windows to clear them.
 
