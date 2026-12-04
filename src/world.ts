@@ -20,6 +20,7 @@ export function createWorld(options: {
     | 'endingMain'
     | 'endingSub'
     | 'victory'
+    | 'victoryBugs'
     | 'victoryBtn'
     | 'hud'
     | 'errorCountEl'
@@ -28,8 +29,9 @@ export function createWorld(options: {
   effects: Effects
   revealGun: () => void
   disarmGun: () => void
+  bugsDowned: () => number
 }): World {
-  const { els, sound, effects, revealGun, disarmGun } = options
+  const { els, sound, effects, revealGun, disarmGun, bugsDowned } = options
   const {
     world,
     cardsLayer,
@@ -37,6 +39,7 @@ export function createWorld(options: {
     endingMain,
     endingSub,
     victory,
+    victoryBugs,
     victoryBtn,
     hud,
     errorCountEl,
@@ -188,6 +191,13 @@ export function createWorld(options: {
       { opacity: 1, y: 0, duration: 0.55, ease: 'power2.out' },
     )
     gsap.to('.world__watermark', { opacity: 0.04, duration: 1.2 })
+
+    const downed = bugsDowned()
+    if (downed > 0) {
+      const label = downed === 1 ? 'bug' : 'bugs'
+      victoryBugs.hidden = false
+      victoryBugs.textContent = `Nice shooting. You also destroyed ${downed} ${label}.`
+    }
 
     victory.style.visibility = 'visible'
     victory.setAttribute('aria-hidden', 'false')

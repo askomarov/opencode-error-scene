@@ -61,17 +61,23 @@ export function renderStage(gunSrc: string, cardCount: number) {
         <p class="victory__eyebrow">RECOVERY COMPLETE</p>
         <h2 class="victory__title">ALL CLEAR</h2>
         <p class="victory__body">Every error is gone. The console is quiet again.</p>
+        <p class="victory__bugs" id="victoryBugs" hidden></p>
         <button class="victory__btn" id="victoryBtn" type="button">TRY AGAIN</button>
       </div>
     </div>
 
     <div class="hud" id="hud">
-      <div class="hud__status"><span class="rec-dot"></span> ERRORS <b id="errCount">00</b> / ${cardCount}</div>
+      <div class="hud__lead">
+        <div class="hud__status"><span class="rec-dot"></span> ERRORS <b id="errCount">00</b> / ${cardCount}</div>
+        <div class="hud__status hud__status--score">SCORE <b id="score">0000</b></div>
+      </div>
       <div class="hud__actions">
         <button class="hud__btn" id="muteBtn" type="button">SOUND ON</button>
         <button class="hud__btn" id="resetBtn" type="button">RESET</button>
       </div>
     </div>
+
+    <div class="bugs" id="bugs" aria-hidden="true"></div>
 
     <canvas class="fx" id="fx" aria-hidden="true"></canvas>
 
@@ -122,9 +128,12 @@ export interface StageEls {
   endingMain: HTMLElement
   endingSub: HTMLElement
   victory: HTMLElement
+  victoryBugs: HTMLElement
   victoryBtn: HTMLButtonElement
   hud: HTMLElement
+  bugsLayer: HTMLElement
   errorCountEl: HTMLElement
+  scoreEl: HTMLElement
   muteBtn: HTMLButtonElement
   resetBtn: HTMLButtonElement
   gun: HTMLElement
@@ -162,9 +171,12 @@ export function queryStage(): StageEls {
     endingMain: document.querySelector<HTMLElement>('#endingMain')!,
     endingSub: document.querySelector<HTMLElement>('#endingSub')!,
     victory: document.querySelector<HTMLElement>('#victory')!,
+    victoryBugs: document.querySelector<HTMLElement>('#victoryBugs')!,
     victoryBtn: document.querySelector<HTMLButtonElement>('#victoryBtn')!,
     hud: document.querySelector<HTMLElement>('#hud')!,
+    bugsLayer: document.querySelector<HTMLElement>('#bugs')!,
     errorCountEl: document.querySelector<HTMLElement>('#errCount')!,
+    scoreEl: document.querySelector<HTMLElement>('#score')!,
     muteBtn: document.querySelector<HTMLButtonElement>('#muteBtn')!,
     resetBtn: document.querySelector<HTMLButtonElement>('#resetBtn')!,
     gun: document.querySelector<HTMLElement>('#gun')!,

@@ -26,6 +26,13 @@ body.is-live .hud {
   pointer-events: auto;
 }
 
+.hud__lead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
 .hud__status {
   display: flex;
   align-items: center;
@@ -41,6 +48,11 @@ body.is-live .hud {
   color: #ff4753;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
+}
+
+.hud__status--score b {
+  display: inline-block;
+  color: #4adf7a;
 }
 
 .rec-dot {
@@ -193,6 +205,21 @@ body.is-live .hud {
   font-size: 15px;
   line-height: 1.45;
   color: #4a524c;
+}
+
+.victory__card:has(.victory__bugs:not([hidden])) .victory__body {
+  margin-bottom: 8px;
+}
+
+.victory__bugs {
+  margin: 0 0 22px;
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.45;
+  color: #1a7a42;
+  text-wrap: balance;
 }
 
 .victory__btn {

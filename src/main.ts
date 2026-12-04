@@ -1,10 +1,15 @@
 import './style.css'
+import gsap from 'gsap'
 import { SoundEngine } from './audio'
 import gunSrc from './assets/gun.webp'
+import bugSrc1 from './assets/bug/fly-bug-frame-1.jpg'
+import bugSrc2 from './assets/bug/fly-bug-frame-2.jpg'
+import bugSrc3 from './assets/bug/fly-bug-frame-3.jpg'
 import explosionSrc1 from './assets/2d-exp-1.webp'
 import explosionSrc2 from './assets/2d-exp-2.webp'
 import explosionSrc3 from './assets/2d-exp-3.webp'
 import { bindStart, startBoot } from './boot'
+import { createBugs } from './bugs'
 import { CARDS } from './cards'
 import { createEffects } from './effects'
 import { createFx } from './fx'
@@ -30,6 +35,12 @@ app.innerHTML = renderStage(gunSrc, CARDS.length)
 const els = queryStage()
 const effects = createEffects()
 const fx = createFx(els, [explosionSrc1, explosionSrc2, explosionSrc3])
+const bugs = createBugs({
+  frames: [bugSrc1, bugSrc2, bugSrc3],
+  layer: els.bugsLayer,
+})
+let score = 0
+let bugsDowned = 0
 let reportDestroyed = () => {}
 const gun = createGun({
   els,
@@ -37,6 +48,18 @@ const gun = createGun({
   fx,
   flash: effects.flash,
   onImpact: (x, y) => {
+    const pts = bugs.tryHit(x, y)
+    if (pts) {
+      bugsDowned += 1
+      score += pts
+      els.scoreEl.textContent = score.toString().padStart(4, '0')
+      gsap.fromTo(
+        els.scoreEl,
+        { scale: 1.35, color: '#d8ffe8' },
+        { scale: 1, color: '#4adf7a', duration: 0.5, ease: 'power2.out' },
+      )
+      effects.showToast(`+${pts}`, x, y)
+    }
     if (shatterAt(x, y)) reportDestroyed()
   },
 })
@@ -44,8 +67,15 @@ const world = createWorld({
   els,
   sound,
   effects,
-  revealGun: gun.reveal,
-  disarmGun: gun.disarm,
+  revealGun: () => {
+    gun.reveal()
+    bugs.start()
+  },
+  disarmGun: () => {
+    bugs.stop()
+    gun.disarm()
+  },
+  bugsDowned: () => bugsDowned,
 })
 reportDestroyed = () => world.onCardDestroyed()
 
