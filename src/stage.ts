@@ -1,3 +1,10 @@
+const pistolIcon = `<svg viewBox="0 0 64 34" fill="none" aria-hidden="true">
+  <path d="M7 9h34l7 4v7H28l-3 5H12l4-9H7V9Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M41 20h9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+  <path d="M19 25v5M35 25v5" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".55"/>
+  <path d="M14 13h18" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity=".45"/>
+</svg>`
+
 export function renderStage(gunSrc: string, cardCount: number) {
   return `
   <div class="stage">
@@ -66,6 +73,21 @@ export function renderStage(gunSrc: string, cardCount: number) {
       </div>
     </div>
 
+    <div class="defeat" id="defeat" aria-hidden="true">
+      <div class="defeat__card">
+        <p class="defeat__eyebrow">RECOVERY FAILED</p>
+        <h2 class="defeat__title">SYSTEM BREACHED</h2>
+        <p class="defeat__body">You lost the recovery session. The viruses have taken the computer.</p>
+        <div class="defeat__stats">
+          <div class="defeat__stat"><span>SCORE</span><b id="defeatScore">0000</b></div>
+          <div class="defeat__stat"><span>ERRORS LEFT</span><b id="defeatRemaining">15</b></div>
+          <div class="defeat__stat"><span>BUGS</span><b id="defeatBugs">0</b></div>
+        </div>
+        <p class="defeat__note">DO NOT TURN OFF YOUR DEVICE. IT BELONGS TO THEM NOW.</p>
+        <button class="defeat__btn" id="defeatBtn" type="button">TRY AGAIN</button>
+      </div>
+    </div>
+
     <div class="hud" id="hud">
       <div class="hud__lead">
         <div class="hud__status"><span class="rec-dot"></span> ERRORS <b id="errCount">00</b> / ${cardCount}</div>
@@ -103,6 +125,69 @@ export function renderStage(gunSrc: string, cardCount: number) {
       </div>
     </div>
 
+    <div class="combat-hud" id="combatHud">
+      <div class="combat-vignette" aria-hidden="true"></div>
+      <div class="combat-hud__bar">
+        <button class="combat-seg combat-ammo" id="reloadBtn" type="button" aria-label="Reload weapon">
+          <span class="combat-seg__label">AMMO</span>
+          <span class="combat-ammo__main">
+            <span class="combat-ammo__num" id="ammoCount">12</span>
+            <span class="combat-ammo__pips" id="ammoPips" aria-hidden="true"></span>
+          </span>
+          <span class="combat-ammo__hint"><kbd>R</kbd> RELOAD</span>
+          <span class="combat-ammo__reload" aria-hidden="true"><i></i></span>
+        </button>
+
+        <div class="combat-seg combat-weapon">
+          <span class="combat-seg__label">WEAPON</span>
+          <span class="combat-weapon__row">
+            <span class="combat-weapon__icon">${pistolIcon}</span>
+            <span class="combat-weapon__name">TOY-9<span>PLASTIC SIDEARM // MK.IV</span></span>
+          </span>
+          <span class="combat-weapon__state" id="weaponState" data-state="ready">READY</span>
+        </div>
+
+        <div class="combat-seg combat-face-wrap">
+          <span class="combat-seg__label">STATUS</span>
+          <div class="combat-face" id="combatFace" data-mood="ok">
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <rect class="cf-plate" x="2.5" y="2.5" width="27" height="27" rx="3.5"/>
+              <path class="cf-brow cf-brow--l" d="M7.5 8.8h6"/>
+              <path class="cf-brow cf-brow--r" d="M18.5 8.8h6"/>
+              <rect class="cf-eye cf-eye--l" x="8" y="11.6" width="4.6" height="4.6"/>
+              <rect class="cf-eye cf-eye--r" x="19.4" y="11.6" width="4.6" height="4.6"/>
+              <path class="cf-mouth cf-mouth--ok" d="M10 21.8h12"/>
+              <path class="cf-mouth cf-mouth--hurt" d="M10.5 23c2.2-2 10.8-2 11 0"/>
+              <path class="cf-mouth cf-mouth--critical" d="M11 24.2 21 21"/>
+              <path class="cf-mouth cf-mouth--down" d="M11 21.5l10 3"/>
+              <path class="cf-mouth cf-mouth--reload" d="M12.5 22.2h7v3.4h-7z"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="combat-seg combat-health" id="combatHealthSeg">
+          <span class="combat-seg__label">HEALTH</span>
+          <span class="combat-health__main">
+            <span class="combat-health__num" id="healthCount">100</span>
+            <span class="combat-health__cross" aria-hidden="true">+</span>
+          </span>
+          <span class="combat-health__track"><i id="healthFill"></i></span>
+          <span class="combat-health__sub"><b id="healthPct">100</b>% INTEGRITY</span>
+        </div>
+
+        <div class="combat-seg combat-score">
+          <span class="combat-seg__label">SCORE</span>
+          <span class="combat-score__num" id="combatScore">0000</span>
+          <span class="combat-score__sub"><b id="combatBugs">0</b> BUGS &middot; <b id="combatErrors">00</b> ERR</span>
+        </div>
+
+        <div class="combat-seg combat-tools">
+          <button class="combat-tool" id="combatMute" type="button" aria-label="Toggle sound">SND</button>
+          <button class="combat-tool" id="combatReset" type="button" aria-label="Reset">RST</button>
+        </div>
+      </div>
+    </div>
+
     <div class="flash" id="flash" aria-hidden="true"></div>
   </div>
 `
@@ -130,6 +215,11 @@ export interface StageEls {
   victory: HTMLElement
   victoryBugs: HTMLElement
   victoryBtn: HTMLButtonElement
+  defeat: HTMLElement
+  defeatScore: HTMLElement
+  defeatRemaining: HTMLElement
+  defeatBugs: HTMLElement
+  defeatBtn: HTMLButtonElement
   hud: HTMLElement
   bugsLayer: HTMLElement
   errorCountEl: HTMLElement
@@ -146,6 +236,21 @@ export interface StageEls {
   fxCtx: CanvasRenderingContext2D
   blastLayer: HTMLElement
   flashLayer: HTMLElement
+  combatHud: HTMLElement
+  combatErrorsEl: HTMLElement
+  combatScoreEl: HTMLElement
+  combatBugsEl: HTMLElement
+  ammoCountEl: HTMLElement
+  ammoPipsEl: HTMLElement
+  reloadBtn: HTMLButtonElement
+  weaponStateEl: HTMLElement
+  healthCountEl: HTMLElement
+  healthPctEl: HTMLElement
+  healthFillEl: HTMLElement
+  combatHealthSeg: HTMLElement
+  combatFace: HTMLElement
+  combatMuteBtn: HTMLButtonElement
+  combatResetBtn: HTMLButtonElement
 }
 
 export function queryStage(): StageEls {
@@ -173,6 +278,11 @@ export function queryStage(): StageEls {
     victory: document.querySelector<HTMLElement>('#victory')!,
     victoryBugs: document.querySelector<HTMLElement>('#victoryBugs')!,
     victoryBtn: document.querySelector<HTMLButtonElement>('#victoryBtn')!,
+    defeat: document.querySelector<HTMLElement>('#defeat')!,
+    defeatScore: document.querySelector<HTMLElement>('#defeatScore')!,
+    defeatRemaining: document.querySelector<HTMLElement>('#defeatRemaining')!,
+    defeatBugs: document.querySelector<HTMLElement>('#defeatBugs')!,
+    defeatBtn: document.querySelector<HTMLButtonElement>('#defeatBtn')!,
     hud: document.querySelector<HTMLElement>('#hud')!,
     bugsLayer: document.querySelector<HTMLElement>('#bugs')!,
     errorCountEl: document.querySelector<HTMLElement>('#errCount')!,
@@ -189,5 +299,20 @@ export function queryStage(): StageEls {
     fxCtx,
     blastLayer: document.querySelector<HTMLElement>('#blastLayer')!,
     flashLayer: document.querySelector<HTMLElement>('#flashLayer')!,
+    combatHud: document.querySelector<HTMLElement>('#combatHud')!,
+    combatErrorsEl: document.querySelector<HTMLElement>('#combatErrors')!,
+    combatScoreEl: document.querySelector<HTMLElement>('#combatScore')!,
+    combatBugsEl: document.querySelector<HTMLElement>('#combatBugs')!,
+    ammoCountEl: document.querySelector<HTMLElement>('#ammoCount')!,
+    ammoPipsEl: document.querySelector<HTMLElement>('#ammoPips')!,
+    reloadBtn: document.querySelector<HTMLButtonElement>('#reloadBtn')!,
+    weaponStateEl: document.querySelector<HTMLElement>('#weaponState')!,
+    healthCountEl: document.querySelector<HTMLElement>('#healthCount')!,
+    healthPctEl: document.querySelector<HTMLElement>('#healthPct')!,
+    healthFillEl: document.querySelector<HTMLElement>('#healthFill')!,
+    combatHealthSeg: document.querySelector<HTMLElement>('#combatHealthSeg')!,
+    combatFace: document.querySelector<HTMLElement>('#combatFace')!,
+    combatMuteBtn: document.querySelector<HTMLButtonElement>('#combatMute')!,
+    combatResetBtn: document.querySelector<HTMLButtonElement>('#combatReset')!,
   }
 }

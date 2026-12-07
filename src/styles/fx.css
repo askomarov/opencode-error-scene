@@ -123,6 +123,12 @@ body.gun-mode * {
   cursor: none !important;
 }
 
+body.gun-mode {
+  p, h1, h2, h3, h4, span {
+    user-select: none;
+  }
+}
+
 .crosshair {
   position: fixed;
   left: 0;

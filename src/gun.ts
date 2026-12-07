@@ -3,10 +3,36 @@ import type { SoundEngine } from './audio'
 import type { Fx } from './fx'
 import type { StageEls } from './stage'
 
+export type FaceMood = 'ok' | 'hurt' | 'critical' | 'down' | 'reload'
+
+export interface GunState {
+  ammo: number
+  magSize: number
+  health: number
+  maxHealth: number
+  reloading: boolean
+  mood: FaceMood
+}
+
+export interface ImpactResult {
+  points: number
+  destroyed: boolean
+}
+
 export interface Gun {
   reveal: () => void
   disarm: () => void
+  reload: () => void
 }
+
+const MAG_SIZE = 12
+const MAX_HEALTH = 100
+const RELOAD_MS = 1050
+const AUTO_RELOAD_DELAY = 620
+const MISS_HEALTH_COST = 2
+const BUG_HEAL = 6
+const CARD_HEAL = 3
+const DRY_COOLDOWN = 450
 
 export function createGun(options: {
   els: Pick<
@@ -16,13 +42,42 @@ export function createGun(options: {
   sound: SoundEngine
   fx: Fx
   flash: (intensity?: number, duration?: number) => void
-  onImpact: (x: number, y: number) => void
+  onImpact: (x: number, y: number) => ImpactResult
+  onState: (state: GunState) => void
+  onDry: () => void
+  onDefeat: () => void
 }): Gun {
-  const { els, sound, fx, flash, onImpact } = options
+  const { els, sound, fx, flash, onImpact, onState, onDry, onDefeat } = options
   const { gun, gunRecoil, gunArm, gunMuzzle, crosshair, crosshairInner } = els
 
   let gunActive = false
   let lastShotAt = 0
+  let lastDryAt = 0
+  let ammo = MAG_SIZE
+  let health = MAX_HEALTH
+  let reloading = false
+  let defeated = false
+  let reloadTimer: number | null = null
+  let autoReloadTimer: number | null = null
+
+  function faceMood(): FaceMood {
+    if (defeated || health <= 0) return 'down'
+    if (reloading) return 'reload'
+    if (health <= 30) return 'critical'
+    if (health <= 65) return 'hurt'
+    return 'ok'
+  }
+
+  function emit() {
+    onState({
+      ammo,
+      magSize: MAG_SIZE,
+      health,
+      maxHealth: MAX_HEALTH,
+      reloading,
+      mood: faceMood(),
+    })
+  }
 
   const pointer = { x: window.innerWidth / 2, y: window.innerHeight * 0.4 }
   gsap.set(crosshair, {
@@ -83,9 +138,53 @@ export function createGun(options: {
     )
   }
 
+  function startReload() {
+    if (!gunActive || reloading || defeated || ammo >= MAG_SIZE) return
+    reloading = true
+    emit()
+    sound.reload()
+    if (reloadTimer !== null) window.clearTimeout(reloadTimer)
+    reloadTimer = window.setTimeout(() => {
+      reloadTimer = null
+      if (!gunActive || defeated) {
+        reloading = false
+        return
+      }
+      ammo = MAG_SIZE
+      reloading = false
+      emit()
+    }, RELOAD_MS)
+  }
+
+  function dryFire() {
+    const now = performance.now()
+    sound.dry()
+    if (now - lastDryAt > DRY_COOLDOWN) {
+      lastDryAt = now
+      onDry()
+    }
+  }
+
+  function collapse() {
+    if (defeated) return
+    defeated = true
+    reloading = false
+    if (reloadTimer !== null) {
+      window.clearTimeout(reloadTimer)
+      reloadTimer = null
+    }
+    if (autoReloadTimer !== null) {
+      window.clearTimeout(autoReloadTimer)
+      autoReloadTimer = null
+    }
+    emit()
+    onDefeat()
+  }
+
   function reveal() {
     if (gunActive) return
     gunActive = true
+    emit()
     gun.style.visibility = 'visible'
     gsap.set(crosshair, { opacity: 0 })
     document.body.classList.add('gun-mode')
@@ -126,10 +225,23 @@ export function createGun(options: {
   }
 
   function shoot() {
-    if (!gunActive) return
+    if (!gunActive || defeated) return
     const now = performance.now()
     if (now - lastShotAt < 70) return
     lastShotAt = now
+
+    if (reloading) {
+      dryFire()
+      return
+    }
+
+    if (ammo <= 0) {
+      dryFire()
+      startReload()
+      return
+    }
+
+    ammo -= 1
 
     const rect = gunMuzzle.getBoundingClientRect()
     const muzzleX = rect.left + rect.width / 2
@@ -142,13 +254,36 @@ export function createGun(options: {
     sound.shot((muzzleX / window.innerWidth) * 100)
 
     // The muzzle blast sits behind the viewmodel; the hit blast sits at the crosshair.
-    fx.spawnExplosion(muzzleX, muzzleY, 200, 280)
+    fx.spawnExplosion(muzzleX, muzzleY, 100, 140)
     fx.spawnExplosion(impactX, impactY, 165, 235)
     fx.spawnMuzzleFlash(muzzleX, muzzleY)
     fx.burst(impactX, impactY)
     fx.burst(muzzleX, muzzleY, 0.35)
     flash(0.06, 0.18)
-    onImpact(impactX, impactY)
+
+    const result = onImpact(impactX, impactY)
+    if (result.points > 0) {
+      health = Math.min(MAX_HEALTH, health + BUG_HEAL)
+    } else if (result.destroyed) {
+      health = Math.min(MAX_HEALTH, health + CARD_HEAL)
+    } else {
+      // Missing costs integrity: lives only run out on wasted shots.
+      health = Math.max(0, health - MISS_HEALTH_COST)
+    }
+
+    if (health <= 0 && gunActive) {
+      collapse()
+    } else {
+      emit()
+    }
+
+    if (ammo === 0 && !defeated && gunActive) {
+      if (autoReloadTimer !== null) window.clearTimeout(autoReloadTimer)
+      autoReloadTimer = window.setTimeout(() => {
+        autoReloadTimer = null
+        startReload()
+      }, AUTO_RELOAD_DELAY)
+    }
 
     gsap.killTweensOf(gunRecoil)
     gsap
@@ -187,14 +322,32 @@ export function createGun(options: {
   window.addEventListener('pointerdown', (event) => {
     if (!gunActive) return
     const target = event.target
-    if (target instanceof Element && target.closest('.hud')) return
+    if (target instanceof Element && target.closest('.hud, .combat-hud')) return
     updateAim(event.clientX, event.clientY)
     shoot()
+  })
+
+  window.addEventListener('keydown', (event) => {
+    if (!gunActive || event.repeat) return
+    if (event.key.toLowerCase() !== 'r') return
+    event.preventDefault()
+    startReload()
   })
 
   function disarm() {
     if (!gunActive) return
     gunActive = false
+    defeated = false
+    reloading = false
+    if (reloadTimer !== null) {
+      window.clearTimeout(reloadTimer)
+      reloadTimer = null
+    }
+    if (autoReloadTimer !== null) {
+      window.clearTimeout(autoReloadTimer)
+      autoReloadTimer = null
+    }
+    emit()
     document.body.classList.remove('gun-mode')
     gsap.killTweensOf(gun)
     gsap.killTweensOf(gunRecoil)
@@ -206,5 +359,7 @@ export function createGun(options: {
     }, 480)
   }
 
-  return { reveal, disarm }
+  emit()
+
+  return { reveal, disarm, reload: startReload }
 }

@@ -81,6 +81,11 @@
     font-size: 12px;
   }
 
+  .card--danger  .danger__glyph {
+    width: 32px;
+    height: 32px;
+  }
+
   .danger__glyph {
     width: 60px;
     height: 60px;
@@ -120,6 +125,34 @@
     white-space: nowrap;
   }
 
+  .defeat {
+    padding: 16px;
+  }
+
+  .defeat__card {
+    padding: 24px 18px 20px;
+  }
+
+  .defeat__stats {
+    gap: 6px;
+  }
+
+  .defeat__stat {
+    padding: 8px 4px;
+  }
+
+  .defeat__stat b {
+    font-size: 15px;
+  }
+
+  .defeat__note {
+    font-size: 7.5px;
+  }
+
+  .defeat__btn {
+    min-width: 156px;
+  }
+
   .gun {
     right: -42px;
     bottom: -26px;
@@ -143,6 +176,7 @@
   .boot__warn i,
   .rec-dot,
   .ending__dot,
+  .defeat__card::after,
   .start-btn,
   .meter__fill.is-danger {
     animation: none !important;

@@ -1,5 +1,4 @@
 import './style.css'
-import gsap from 'gsap'
 import { SoundEngine } from './audio'
 import gunSrc from './assets/gun.webp'
 import bugSrc1 from './assets/bug/fly-bug-frame-1.jpg'
@@ -11,6 +10,7 @@ import explosionSrc3 from './assets/2d-exp-3.webp'
 import { bindStart, startBoot } from './boot'
 import { createBugs } from './bugs'
 import { CARDS } from './cards'
+import { createCombatHud } from './combatHud'
 import { createEffects } from './effects'
 import { createFx } from './fx'
 import { createGun } from './gun'
@@ -34,6 +34,7 @@ app.innerHTML = renderStage(gunSrc, CARDS.length)
 
 const els = queryStage()
 const effects = createEffects()
+const combatHud = createCombatHud(els)
 const fx = createFx(els, [explosionSrc1, explosionSrc2, explosionSrc3])
 const bugs = createBugs({
   frames: [bugSrc1, bugSrc2, bugSrc3],
@@ -42,27 +43,35 @@ const bugs = createBugs({
 let score = 0
 let bugsDowned = 0
 let reportDestroyed = () => {}
+let showDefeatScreen = () => {}
 const gun = createGun({
   els,
   sound,
   fx,
   flash: effects.flash,
+  onState: combatHud.update,
+  onDry: () => {
+    effects.showToast('EMPTY // PRESS R', window.innerWidth / 2, window.innerHeight - 150)
+  },
+  onDefeat: () => {
+    showDefeatScreen()
+  },
   onImpact: (x, y) => {
     const pts = bugs.tryHit(x, y)
     if (pts) {
       bugsDowned += 1
       score += pts
       els.scoreEl.textContent = score.toString().padStart(4, '0')
-      gsap.fromTo(
-        els.scoreEl,
-        { scale: 1.35, color: '#d8ffe8' },
-        { scale: 1, color: '#4adf7a', duration: 0.5, ease: 'power2.out' },
-      )
+      combatHud.setScore(score)
+      combatHud.setBugs(bugsDowned)
       effects.showToast(`+${pts}`, x, y)
     }
-    if (shatterAt(x, y)) reportDestroyed()
+    const destroyed = shatterAt(x, y)
+    if (destroyed) reportDestroyed()
+    return { points: pts, destroyed }
   },
 })
+combatHud.onReload(() => gun.reload())
 const world = createWorld({
   els,
   sound,
@@ -76,22 +85,31 @@ const world = createWorld({
     gun.disarm()
   },
   bugsDowned: () => bugsDowned,
+  scoreValue: () => score,
 })
 reportDestroyed = () => world.onCardDestroyed()
+showDefeatScreen = () => world.showDefeat()
 
 startBoot(els, effects)
 const session = bindStart(els, sound, effects, () => world.start())
 
-els.muteBtn.addEventListener('click', () => {
+function toggleMute() {
   const next = !sound.isMuted
   sound.setMuted(next)
   els.muteBtn.textContent = next ? 'SOUND OFF' : 'SOUND ON'
   els.muteBtn.classList.toggle('is-muted', next)
-})
+  els.combatMuteBtn.classList.toggle('is-muted', next)
+  els.combatMuteBtn.setAttribute('aria-pressed', String(next))
+}
 
-els.resetBtn.addEventListener('click', () => {
+function resetScene() {
   window.location.reload()
-})
+}
+
+els.muteBtn.addEventListener('click', toggleMute)
+els.combatMuteBtn.addEventListener('click', toggleMute)
+els.resetBtn.addEventListener('click', resetScene)
+els.combatResetBtn.addEventListener('click', resetScene)
 
 window.addEventListener('keydown', (event) => {
   if (event.key !== 'Escape' || !session.started) return

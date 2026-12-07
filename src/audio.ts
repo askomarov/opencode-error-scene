@@ -208,6 +208,76 @@ export class SoundEngine {
     tail.stop(t + 0.42)
   }
 
+  /** Magazine out, magazine in, slide home. */
+  reload() {
+    if (!this.ctx || !this.master || !this.noise) return
+    const ctx = this.ctx
+    const t = ctx.currentTime
+    const pan = ctx.createStereoPanner()
+    pan.pan.value = -0.18
+    pan.connect(this.master)
+
+    const click = (at: number, strength: number, rate: number) => {
+      const src = ctx.createBufferSource()
+      src.buffer = this.noise
+      src.playbackRate.value = rate
+      const band = ctx.createBiquadFilter()
+      band.type = 'bandpass'
+      band.frequency.value = 1700 + Math.random() * 900
+      band.Q.value = 1.8
+      const gain = ctx.createGain()
+      gain.gain.setValueAtTime(strength, at)
+      gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.055)
+      src.connect(band)
+      band.connect(gain)
+      gain.connect(pan)
+      src.start(at)
+      src.stop(at + 0.07)
+    }
+
+    const clack = (at: number, strength: number) => {
+      const osc = ctx.createOscillator()
+      osc.type = 'square'
+      osc.frequency.setValueAtTime(190, at)
+      osc.frequency.exponentialRampToValueAtTime(70, at + 0.06)
+      const gain = ctx.createGain()
+      gain.gain.setValueAtTime(strength, at)
+      gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.075)
+      osc.connect(gain)
+      gain.connect(pan)
+      osc.start(at)
+      osc.stop(at + 0.09)
+    }
+
+    click(t, 0.16, 1.6)
+    clack(t + 0.02, 0.07)
+    click(t + 0.24, 0.2, 1.15)
+    clack(t + 0.27, 0.09)
+    click(t + 0.62, 0.14, 2)
+    clack(t + 0.65, 0.06)
+  }
+
+  /** Hammer falls on an empty chamber. */
+  dry() {
+    if (!this.ctx || !this.master || !this.noise) return
+    const ctx = this.ctx
+    const t = ctx.currentTime
+    const src = ctx.createBufferSource()
+    src.buffer = this.noise
+    src.playbackRate.value = 2.1
+    const highpass = ctx.createBiquadFilter()
+    highpass.type = 'highpass'
+    highpass.frequency.value = 2400
+    const gain = ctx.createGain()
+    gain.gain.setValueAtTime(0.12, t)
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.04)
+    src.connect(highpass)
+    highpass.connect(gain)
+    gain.connect(this.master)
+    src.start(t)
+    src.stop(t + 0.05)
+  }
+
   boom() {
     if (!this.ctx || !this.master || !this.noise) return
     const ctx = this.ctx
@@ -276,6 +346,57 @@ export class SoundEngine {
     tremGain.connect(bus.gain)
     trem.start(t)
     trem.stop(t + 4.6)
+
+    this.boom()
+  }
+
+  /** Descending game-over sting: the machine gives up. */
+  defeat() {
+    if (!this.ctx || !this.master || !this.noise) return
+    const ctx = this.ctx
+    const t = ctx.currentTime
+    const bus = ctx.createGain()
+    bus.gain.setValueAtTime(0.0001, t)
+    bus.gain.exponentialRampToValueAtTime(0.11, t + 0.16)
+    bus.gain.exponentialRampToValueAtTime(0.0001, t + 2.7)
+    bus.connect(this.master)
+
+    const filter = ctx.createBiquadFilter()
+    filter.type = 'lowpass'
+    filter.frequency.setValueAtTime(2600, t)
+    filter.frequency.exponentialRampToValueAtTime(170, t + 2.3)
+    filter.Q.value = 5
+    filter.connect(bus)
+
+    ;[246.94, 220, 185, 146.83, 110].forEach((freq, index) => {
+      const osc = ctx.createOscillator()
+      osc.type = index % 2 === 0 ? 'sawtooth' : 'square'
+      const start = t + index * 0.16
+      osc.frequency.setValueAtTime(freq, start)
+      osc.frequency.exponentialRampToValueAtTime(freq * 0.5, t + 2)
+      osc.detune.value = index * 9 - 18
+      const gain = ctx.createGain()
+      gain.gain.setValueAtTime(0.0001, start)
+      gain.gain.exponentialRampToValueAtTime(0.045, start + 0.05)
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 2.5)
+      osc.connect(gain)
+      gain.connect(filter)
+      osc.start(start)
+      osc.stop(t + 2.6)
+    })
+
+    const sub = ctx.createOscillator()
+    sub.type = 'sine'
+    sub.frequency.setValueAtTime(96, t)
+    sub.frequency.exponentialRampToValueAtTime(24, t + 1.9)
+    const subGain = ctx.createGain()
+    subGain.gain.setValueAtTime(0.0001, t)
+    subGain.gain.exponentialRampToValueAtTime(0.32, t + 0.08)
+    subGain.gain.exponentialRampToValueAtTime(0.0001, t + 2.5)
+    sub.connect(subGain)
+    subGain.connect(this.master)
+    sub.start(t)
+    sub.stop(t + 2.6)
 
     this.boom()
   }

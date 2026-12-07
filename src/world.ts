@@ -9,6 +9,7 @@ import type { StageEls } from './stage'
 export interface World {
   start: () => void
   onCardDestroyed: () => void
+  showDefeat: () => void
 }
 
 export function createWorld(options: {
@@ -22,16 +23,24 @@ export function createWorld(options: {
     | 'victory'
     | 'victoryBugs'
     | 'victoryBtn'
+    | 'defeat'
+    | 'defeatScore'
+    | 'defeatRemaining'
+    | 'defeatBugs'
+    | 'defeatBtn'
     | 'hud'
     | 'errorCountEl'
+    | 'combatErrorsEl'
   >
   sound: SoundEngine
   effects: Effects
   revealGun: () => void
   disarmGun: () => void
   bugsDowned: () => number
+  scoreValue: () => number
 }): World {
-  const { els, sound, effects, revealGun, disarmGun, bugsDowned } = options
+  const { els, sound, effects, revealGun, disarmGun, bugsDowned, scoreValue } =
+    options
   const {
     world,
     cardsLayer,
@@ -41,18 +50,26 @@ export function createWorld(options: {
     victory,
     victoryBugs,
     victoryBtn,
+    defeat,
+    defeatScore,
+    defeatRemaining,
+    defeatBugs,
+    defeatBtn,
     hud,
     errorCountEl,
+    combatErrorsEl,
   } = els
   const { reducedMotion, flash, shake, showToast } = effects
 
   let alive = 0
   let spawned = 0
   let won = false
+  let lost = false
   let glitchInterval: number | null = null
 
   function paintAlive(pulseColor: string) {
     errorCountEl.textContent = alive.toString().padStart(2, '0')
+    combatErrorsEl.textContent = alive.toString().padStart(2, '0')
     gsap.fromTo(
       errorCountEl,
       { scale: 1.35, color: pulseColor },
@@ -168,7 +185,7 @@ export function createWorld(options: {
   }
 
   function showVictory() {
-    if (won) return
+    if (won || lost) return
     won = true
 
     if (glitchInterval !== null) {
@@ -213,8 +230,62 @@ export function createWorld(options: {
     )
   }
 
+  function showDefeat() {
+    if (lost || won) return
+    lost = true
+
+    if (glitchInterval !== null) {
+      window.clearInterval(glitchInterval)
+      glitchInterval = null
+    }
+
+    disarmGun()
+    sound.setTension(0)
+    sound.defeat()
+    flash(0.34, 1.1)
+    shake(cardsLayer, 16)
+
+    ending.classList.remove('ending--win')
+    ending.classList.add('ending--lost')
+    ending.setAttribute('aria-hidden', 'false')
+    endingMain.textContent = 'SIGNAL LOST'
+    endingSub.textContent = 'THE VIRUSES HAVE TAKEN OVER'
+    ending.style.visibility = 'visible'
+    gsap.fromTo(
+      ending,
+      { opacity: 0.3, y: -10 },
+      { opacity: 1, y: 0, duration: 0.6, ease: 'power2.out' },
+    )
+    gsap.to('.world__watermark', { opacity: 0.16, duration: 1.4 })
+
+    defeatScore.textContent = scoreValue().toString().padStart(4, '0')
+    defeatRemaining.textContent = alive.toString().padStart(2, '0')
+    defeatBugs.textContent = bugsDowned().toString()
+
+    defeat.style.visibility = 'visible'
+    defeat.setAttribute('aria-hidden', 'false')
+    gsap.fromTo(
+      defeat,
+      { opacity: 0 },
+      { opacity: 1, duration: 0.5, ease: 'power2.out' },
+    )
+    gsap.fromTo(
+      '.defeat__card',
+      { opacity: 0, y: 22, scale: 0.93, rotation: -0.6 },
+      {
+        opacity: 1,
+        y: 0,
+        scale: 1,
+        rotation: 0,
+        duration: 0.75,
+        ease: 'power3.out',
+        delay: 0.1,
+      },
+    )
+  }
+
   function onCardDestroyed() {
-    if (won || alive <= 0) return
+    if (won || lost || alive <= 0) return
     alive -= 1
     paintAlive('#4adf7a')
     if (alive === 0 && spawned === CARDS.length) showVictory()
@@ -235,7 +306,7 @@ export function createWorld(options: {
     window.setTimeout(revealGun, 900)
 
     glitchInterval = window.setInterval(() => {
-      if (won) return
+      if (won || lost) return
       if (Math.random() > 0.35) {
         sound.glitch(0.5)
         flash(0.08 + Math.random() * 0.12, 0.35)
@@ -267,6 +338,11 @@ export function createWorld(options: {
   }
 
   victoryBtn.addEventListener('click', () => {
+    markSkipBoot()
+    window.location.reload()
+  })
+
+  defeatBtn.addEventListener('click', () => {
     markSkipBoot()
     window.location.reload()
   })
@@ -310,5 +386,5 @@ export function createWorld(options: {
     }
   })
 
-  return { start, onCardDestroyed }
+  return { start, onCardDestroyed, showDefeat }
 }
